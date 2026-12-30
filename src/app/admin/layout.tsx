@@ -15,7 +15,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     { href: '/admin/products', label: 'Products', icon: i(Package), badge: prods }, { href: '/admin/orders', label: 'Orders', icon: i(ShoppingBag), badge: orders },
     { href: '/admin/rfqs', label: 'RFQs', icon: i(FileText), badge: rfqs }, { href: '/admin/buyers', label: 'Buyers', icon: i(Users) },
     { href: '/admin/sellers', label: 'Brands', icon: i(Store) }, { href: '/admin/agents', label: 'Agents', icon: i(Handshake) },
-    { href: '/admin/payouts', label: 'Payouts', icon: i(Wallet) }, { href: '/admin/taxonomy', label: 'States & art forms', icon: i(Tags) },
+    { href: '/admin/payouts', label: 'Payouts', icon: i(Wallet) }, { href: '/admin/taxonomy', label: 'States & art forms', icon: i(Tags) }, { href: '/admin/photos', label: 'Photos', icon: i(Tags) },
     { href: '/admin/outbox', label: 'Outbox', icon: i(Mail) }, { href: '/admin/audit', label: 'Audit log', icon: i(ScrollText) }, { href: '/admin/settings', label: 'Settings', icon: i(Settings) }];
   return <PortalShell nav={nav} title="Admin" user={u} suggestions={SUGGESTIONS.ADMIN}>{children}</PortalShell>;
 }

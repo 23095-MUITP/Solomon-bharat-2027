@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { ArrowRight, Truck, ShieldCheck, Layers, Sparkles, Store, Users, FileText } from 'lucide-react';
 import { db } from '@/lib/db';
-import { Art } from '@/components/Art';
+import { Art, ProductImage } from '@/components/Art';
+import { getTiles } from '@/lib/tiles';
 import { ProductCard, productInclude } from '@/components/ProductCard';
 import { viewer } from '@/lib/viewer';
 import { Motif } from '@/components/ui';
@@ -9,6 +10,7 @@ import { Motif } from '@/components/ui';
 export const dynamic = 'force-dynamic';
 export default async function Home() {
   const { kind } = await viewer();
+  const tiles = await getTiles();
   const [states, arts, featured, brands, counts] = await Promise.all([
     db.state.findMany({ include: { _count: { select: { products: { where: { status: 'LIVE' } } } } }, orderBy: { products: { _count: 'desc' } }, take: 8 }),
     db.artForm.findMany({ include: { _count: { select: { products: { where: { status: 'LIVE' } } } } }, orderBy: { products: { _count: 'desc' } }, take: 10 }),
@@ -29,7 +31,7 @@ export default async function Home() {
         </div>
         <div className="relative mx-auto grid w-full max-w-[520px] grid-cols-2 gap-4">
           {[['block-hero-1', 18, 'Rajasthan · Block print'], ['block-hero-2', 215, 'Jaipur · Blue pottery'], ['block-hero-3', 350, 'Kutch · Bandhani'], ['block-hero-4', 8, 'Bengal · Kantha']].map(([s, h, l], i) => (
-            <div key={s as string} className={`stitch card overflow-hidden ${i % 2 ? 'mt-8' : ''}`}><div className="aspect-[4/5]"><Art seed={s as string} hue={h as number} className="h-full w-full" /></div><p className="px-3 py-2.5 text-xs font-semibold text-muted">{l}</p></div>))}
+            <div key={s as string} className={`stitch card overflow-hidden ${i % 2 ? 'mt-8' : ''}`}><div className="aspect-[4/5]"><ProductImage src={tiles.hero[i]} seed={s as string} hue={h as number} alt={l as string} className="h-full w-full" /></div><p className="px-3 py-2.5 text-xs font-semibold text-muted">{l}</p></div>))}
         </div>
       </div>
       <Motif />
@@ -43,7 +45,7 @@ export default async function Home() {
     <section className="container-x py-12">
       <div className="mb-6 flex items-end justify-between"><div><p className="eyebrow">Explore India</p><h2 className="text-3xl md:text-4xl">Shop by state</h2></div><Link href="/states" className="link text-sm">All states →</Link></div>
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">{states.map(s => (
-        <Link key={s.id} href={`/state/${s.slug}`} className="group card stitch overflow-hidden transition hover:-translate-y-0.5 hover:shadow-lift"><div className="aspect-[5/3] overflow-hidden"><div className="h-full w-full transition duration-500 group-hover:scale-105"><Art seed={s.slug} hue={s.hue} className="h-full w-full" /></div></div>
+        <Link key={s.id} href={`/state/${s.slug}`} className="group card stitch overflow-hidden transition hover:-translate-y-0.5 hover:shadow-lift"><div className="aspect-[5/3] overflow-hidden"><div className="h-full w-full transition duration-500 group-hover:scale-105"><ProductImage src={tiles.state[s.slug]} seed={s.slug} hue={s.hue} alt={s.name} className="h-full w-full" /></div></div>
           <div className="p-4"><h3 className="text-lg">{s.name}</h3><p className="mt-0.5 line-clamp-2 text-xs text-muted">{s.blurb}</p><p className="mt-2 text-[11px] font-bold uppercase tracking-wider text-clay">{s._count.products} products</p></div></Link>))}</div>
     </section>
     {/* Art forms */}
@@ -68,6 +70,6 @@ export default async function Home() {
         <div key={t} className="card flex flex-col p-7"><I className="text-clay" size={26} /><h3 className="mt-4 text-2xl">{t}</h3><p className="mt-2 flex-1 text-sm text-muted">{d}</p><Link href={h} className="btn-indigo mt-5 w-fit">{c} <ArrowRight size={15} /></Link></div>))}
     </section>
     {brands.length > 0 && <section className="container-x pb-6"><div className="mb-5"><p className="eyebrow">Meet the makers</p><h2 className="text-3xl md:text-4xl">Brands on Solomon Bharat</h2></div>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{brands.map(b => <Link key={b.id} href={`/brand/${b.slug}`} className="card flex items-center gap-4 p-4 transition hover:shadow-lift"><div className="h-16 w-16 shrink-0 overflow-hidden rounded-full border border-sand"><Art seed={b.slug} className="h-full w-full" /></div><div><h3 className="text-lg">{b.brandName}</h3><p className="text-xs text-muted">{b.city}{b.state ? `, ${b.state.name}` : ''}</p><p className="mt-1 line-clamp-1 text-xs text-ink/70">{b.makes}</p></div></Link>)}</div></section>}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{brands.map(b => <Link key={b.id} href={`/brand/${b.slug}`} className="card flex items-center gap-4 p-4 transition hover:shadow-lift"><div className="h-16 w-16 shrink-0 overflow-hidden rounded-full border border-sand"><ProductImage src={b.logoUrl} seed={b.slug} alt={b.brandName} className="h-full w-full" /></div><div><h3 className="text-lg">{b.brandName}</h3><p className="text-xs text-muted">{b.city}{b.state ? `, ${b.state.name}` : ''}</p><p className="mt-1 line-clamp-1 text-xs text-ink/70">{b.makes}</p></div></Link>)}</div></section>}
   </>);
 }

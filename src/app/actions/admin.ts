@@ -135,3 +135,11 @@ export async function deleteDemoData() {
     db.user.deleteMany({ where: { id: { in: uids } } })]);
   await audit(a.id, 'demo.delete'); redirect('/admin/settings?demoDeleted=1');
 }
+
+export async function saveTilePhotos(f: FormData) {
+  const a = await admin(); const cur = ((await db.setting.findUnique({ where: { key: 'tileImages' } }))?.value as any) ?? {};
+  const out = { state: {} as Record<string, string>, art: {} as Record<string, string>, brand: cur.brand ?? {}, hero: [0, 1, 2, 3].map(i => str(f, `hero${i}`)) };
+  for (const [k, v] of f.entries()) { const val = String(v).trim(); if (!val) continue; if (k.startsWith('state:')) out.state[k.slice(6)] = val; if (k.startsWith('art:')) out.art[k.slice(4)] = val; }
+  await db.setting.upsert({ where: { key: 'tileImages' }, update: { value: out as any }, create: { key: 'tileImages', value: out as any } });
+  await audit(a.id, 'photos.save'); done('/admin/photos');
+}
