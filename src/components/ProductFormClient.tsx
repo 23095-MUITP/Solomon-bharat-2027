@@ -2,6 +2,7 @@
 import { useId, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Check, Circle, Plus, Trash2, X } from 'lucide-react';
 import { Field } from './ui';
+import { uploadImage } from '@/lib/uploadClient';
 
 type Opt = { id: string; name: string };
 type P = {
@@ -67,8 +68,7 @@ export function ProductFormClient({ action, product, error, admin, sellerId, cat
   }
   async function upload(files: FileList | null) {
     if (!files?.length) return; setBusy(true); setUpErr(''); const out = [...images];
-    for (const f of Array.from(files)) { if (out.length >= 10) { setUpErr('Maximum 10 photos.'); break; } const fd = new FormData(); fd.append('file', f);
-      try { const r = await fetch('/api/upload', { method: 'POST', body: fd }); const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Upload failed'); out.push(j.url); } catch (e: any) { setUpErr(e.message); } }
+    for (const f of Array.from(files)) { if (out.length >= 10) { setUpErr('Maximum 10 photos.'); break; } try { out.push(await uploadImage(f)); } catch (e: any) { setUpErr(e.message); } }
     setImages(out); setBusy(false); if (fileRef.current) fileRef.current.value = '';
   }
   const move = (i: number) => { if (i < 1) return; const a = [...images]; [a[i - 1], a[i]] = [a[i], a[i - 1]]; setImages(a); };

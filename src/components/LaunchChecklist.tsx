@@ -9,7 +9,7 @@ export async function LaunchChecklist() {
     [!!photos || products > 0, 'Add photos for the home page and state / art-form tiles', '/admin/photos', 'Open Photos'],
     [env('RAZORPAY_KEY_ID'), 'Connect payments (Razorpay keys in Vercel)', '/admin/settings', 'See how'],
     [env('RESEND_API_KEY'), 'Connect email so signups, resets and orders send (Resend key)', '/admin/outbox', 'See Outbox'],
-    [env('CLOUDINARY_CLOUD_NAME'), 'Connect photo uploads (Cloudinary keys in Vercel)', '/admin/settings', 'See how'],
+    [env('R2_BUCKET') || env('CLOUDINARY_CLOUD_NAME'), 'Connect photo uploads (Cloudflare R2 keys in Vercel)', '/admin/settings', 'See how'],
     [env('ANTHROPIC_API_KEY'), 'Turn on the full AI assistant (Anthropic key)', '/admin/settings', 'See how'],
     [brands > 0, 'Invite your first brand to apply at /sell', '/admin/applications', 'Applications'],
   ];

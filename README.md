@@ -31,7 +31,7 @@ npm run dev
 5. **Payments**: add `RAZORPAY_KEY_ID` + `RAZORPAY_KEY_SECRET`. **Never** set `ALLOW_TEST_PAYMENTS` on the live site.
 6. **Email**: add `RESEND_API_KEY` + `EMAIL_FROM`. **WhatsApp**: `WHATSAPP_TOKEN` + `WHATSAPP_PHONE_ID`. Until set, messages are saved in Admin → Outbox.
 7. **AI assistant**: add `ANTHROPIC_API_KEY` (without it a built-in analyst answers from your live numbers).
-8. **Images**: Vercel can't store uploads — create a free Cloudinary account, add `CLOUDINARY_CLOUD_NAME` and `CLOUDINARY_UPLOAD_PRESET`.
+8. **Images** (Vercel can't store uploads): use Cloudflare R2 — create a bucket, turn on its public address, make an API token, then add `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` and `R2_PUBLIC_URL` (e.g. `https://pub-xxxx.r2.dev` or `https://img.yourdomain.com`). Cloudinary (`CLOUDINARY_CLOUD_NAME` + `CLOUDINARY_UPLOAD_PRESET`) still works as a fallback. Photos are shrunk in the browser to 2000px before upload.
 9. **Your products**: Admin → Products → Import CSV (template is on that page).
 10. Have a lawyer/CA review Terms, Privacy, Returns, Shipping (copy in `src/lib/content.ts`) — drafts, not legal advice.
 

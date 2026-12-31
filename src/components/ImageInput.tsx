@@ -1,13 +1,13 @@
 'use client';
 import { useRef, useState } from 'react';
+import { uploadImage } from '@/lib/uploadClient';
 // Upload a photo (or paste a link). multiple = one link per line in a textarea.
 export function ImageInput({ name, defaultValue = '', multiple = false, compact = false, placeholder }: { name: string; defaultValue?: string; multiple?: boolean; compact?: boolean; placeholder?: string }) {
   const [val, setVal] = useState(defaultValue); const [busy, setBusy] = useState(false); const [err, setErr] = useState(''); const ref = useRef<HTMLInputElement>(null);
   async function up(files: FileList | null) {
     if (!files?.length) return; setBusy(true); setErr(''); let cur = val;
     for (const f of Array.from(files)) {
-      const fd = new FormData(); fd.append('file', f);
-      try { const r = await fetch('/api/upload', { method: 'POST', body: fd }); const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Upload failed'); cur = multiple ? (cur ? cur + '\n' : '') + j.url : j.url; } catch (e: any) { setErr(e.message); }
+      try { const url = await uploadImage(f); cur = multiple ? (cur ? cur + '\n' : '') + url : url; } catch (e: any) { setErr(e.message); }
     }
     setVal(cur); setBusy(false); if (ref.current) ref.current.value = '';
   }
