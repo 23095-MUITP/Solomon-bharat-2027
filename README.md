@@ -41,3 +41,6 @@ npm run dev
 
 ## Site address
 The public address is set by the `APP_URL` environment variable in Vercel (currently https://solomon-bharat-2027.vercel.app). It drives the sitemap, canonical links and social previews, so update it and redeploy when a custom domain is added.
+
+## Secrets
+DATABASE_URL and AUTH_SECRET live only in Vercel (Settings, Environment Variables). Rotate them there and redeploy; never put them in the repo or in chat.
