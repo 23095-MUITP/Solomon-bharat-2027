@@ -27,7 +27,7 @@ export async function POST(req: Request) {
     const r2 = new AwsClient({ accessKeyId: key, secretAccessKey: secret, service: 's3', region: 'auto' });
     let r: Response | null = null, detail = '';
     for (let i = 0; i < 2 && !r?.ok; i++) {
-      try { r = await r2.fetch(`https://${acct}.r2.cloudflarestorage.com/${bucket}/${name}`, { method: 'PUT', body: buf, headers: { 'Content-Type': type, 'Cache-Control': 'public, max-age=31536000, immutable' } }); if (!r.ok) detail = `${r.status} ${(await r.text()).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 160)}`; }
+      try { r = await r2.fetch(`https://${acct}.r2.cloudflarestorage.com/${bucket}/${name}`, { method: 'PUT', body: Buffer.from(buf), headers: { 'Content-Type': type, 'Content-Length': String(buf.length), 'Cache-Control': 'public, max-age=31536000, immutable' } }); if (!r.ok) detail = `${r.status} ${(await r.text()).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 160)}`; }
       catch (e: any) { detail = String(e?.message ?? e).slice(0, 160); }
     }
     if (r?.ok) return Response.json({ url: `${pub.replace(/\/$/, '')}/${name}` });
