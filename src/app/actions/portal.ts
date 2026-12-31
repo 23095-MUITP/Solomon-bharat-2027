@@ -5,7 +5,7 @@ import { db } from '@/lib/db';
 import { requireRole } from '@/lib/auth';
 import { str, numOr, lines } from '@/lib/utils';
 import { notifyUser, notifyAdmins, audit } from '@/lib/notify';
-import { productDataFromForm, uniqueSlug } from '@/lib/productForm';
+import { productDataFromForm, uniqueSlug, reviewProblems } from '@/lib/productForm';
 import { agentPrice, unitPriceFor, basePrice } from '@/lib/pricing';
 import { getSettings } from '@/lib/settings';
 
@@ -13,17 +13,29 @@ async function seller() { const u = await requireRole('SELLER'); if (!u.seller |
 
 export async function saveSellerProduct(f: FormData) {
   const u = await seller(); const id = str(f, 'id'); const d = await productDataFromForm(f);
-  if (!d.name || !d.categoryId || !d.tiers.length) redirect(`/seller/products/${id || 'new'}?error=${encodeURIComponent('Name, category and at least one price tier (e.g. 12:6.20) are required.')}`);
-  const { tiers, variants, ...base } = d;
+  const fail = (m: string): never => redirect(`/seller/products/${id || 'new'}?error=${encodeURIComponent(m)}`);
+  const existing = id ? await db.product.findFirst({ where: { id, sellerId: u.seller.id } }) : null; if (id && !existing) redirect('/seller/products');
+  const draft = str(f, 'intent') === 'draft' && (!existing || existing.status === 'DRAFT');
+  if (!d.name) fail('Please give the product a name.');
+  if (!draft) { const m = reviewProblems(d); if (m) fail(m); }
+  const { tiers, variants, ...base } = d; const status = draft ? 'DRAFT' : 'PENDING_REVIEW';
+  let pid = id;
   if (id) {
-    const own = await db.product.findFirst({ where: { id, sellerId: u.seller.id } }); if (!own) redirect('/seller/products');
     await db.$transaction([db.priceTier.deleteMany({ where: { productId: id } }), db.variant.deleteMany({ where: { productId: id } }),
-      db.product.update({ where: { id }, data: { ...base, status: 'PENDING_REVIEW', reviewNote: null, tiers: { create: tiers }, variants: { create: variants } } })]);
+      db.product.update({ where: { id }, data: { ...base, categoryId: base.categoryId || existing!.categoryId, status, reviewNote: null, tiers: { create: tiers }, variants: { create: variants } } })]);
   } else {
-    await db.product.create({ data: { ...base, slug: await uniqueSlug(d.name), sellerId: u.seller.id, curated: false, status: 'PENDING_REVIEW', tiers: { create: tiers }, variants: { create: variants } } });
+    const cat = base.categoryId || (await db.category.findFirst({ orderBy: { sort: 'asc' } }))!.id;
+    const p = await db.product.create({ data: { ...base, categoryId: cat, slug: await uniqueSlug(d.name), sellerId: u.seller.id, curated: false, status, tiers: { create: tiers }, variants: { create: variants } } }); pid = p.id;
   }
-  await notifyAdmins('Product awaiting review', `${u.seller.brandName}: ${d.name}`); await audit(u.id, 'seller.product.save', 'Product', id);
+  if (draft) { await audit(u.id, 'seller.product.draft', 'Product', pid); redirect(`/seller/products/${pid}?saved=1`); }
+  await notifyAdmins('Product awaiting review', `${u.seller.brandName}: ${d.name}`); await audit(u.id, 'seller.product.save', 'Product', pid);
   redirect('/seller/products?submitted=1');
+}
+export async function duplicateSellerProduct(f: FormData) {
+  const u = await seller(); const p = await db.product.findFirst({ where: { id: str(f, 'id'), sellerId: u.seller.id }, include: { tiers: true, variants: true } }); if (!p) redirect('/seller/products');
+  const { id: _i, slug: _s, createdAt: _c, updatedAt: _u, tiers, variants, ...rest } = p as any;
+  const copy = await db.product.create({ data: { ...rest, details: rest.details ?? undefined, name: `${p.name} (copy)`, slug: await uniqueSlug(p.name), status: 'DRAFT', featured: false, reviewNote: null, tiers: { create: tiers.map((t: any) => ({ minQty: t.minQty, unitPrice: t.unitPrice })) }, variants: { create: variants.map((v: any) => ({ kind: v.kind, label: v.label })) } } });
+  redirect(`/seller/products/${copy.id}?saved=1`);
 }
 export async function sellerOrderAction(f: FormData) {
   const u = await seller(); const id = str(f, 'id'), act = str(f, 'act');

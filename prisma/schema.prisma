@@ -206,6 +206,10 @@ model Product {
   customizable Boolean @default(false)
   sampleAvailable Boolean @default(true)
   samplePrice Float?
+  sku         String?
+  caseSize    Int @default(1)
+  madeToOrder Boolean @default(false)
+  details     Json?
   status      ProductStatus @default(DRAFT)
   featured    Boolean @default(false)
   reviewNote  String?

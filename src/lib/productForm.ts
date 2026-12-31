@@ -11,11 +11,18 @@ export function parseVariants(text: string) {
   for (const l of text.split('\n').map(x => x.trim()).filter(Boolean)) { const [k, rest] = l.includes(':') ? l.split(/:(.+)/) : ['Option', l]; for (const v of (rest ?? '').split(/[,|]/).map(x => x.trim()).filter(Boolean)) out.push({ kind: k.trim(), label: v }); }
   return out;
 }
+const DETAIL_KEYS = ['dimensions', 'care', 'process', 'packaging', 'hsCode', 'customNotes'] as const;
 export async function productDataFromForm(f: FormData) {
-  const tiers = parseTiers(str(f, 'tiers'));
+  const caseSize = Math.max(1, Math.round(numOr(f, 'caseSize', 1)));
+  const up = (n: number) => Math.ceil(n / caseSize) * caseSize; // quantities are always whole cases
+  const tiers = parseTiers(str(f, 'tiers')).map(t => ({ ...t, minQty: up(t.minQty) }));
+  const moq = up(Math.max(1, tiers[0]?.minQty ?? numOr(f, 'moq', 6)));
+  if (tiers[0]) tiers[0].minQty = moq;
+  const details: Record<string, string> = {}; for (const k of DETAIL_KEYS) { const v = str(f, k); if (v) details[k] = v; }
   return {
+    sku: str(f, 'sku') || null, caseSize, madeToOrder: f.get('madeToOrder') === 'on', details,
     name: str(f, 'name'), description: str(f, 'description'), categoryId: str(f, 'categoryId'), stateId: str(f, 'stateId') || null, artFormId: str(f, 'artFormId') || null,
-    images: lines(str(f, 'images')), materials: str(f, 'materials') || null, tags: lines(str(f, 'tags')).map(t => t.toLowerCase()), moq: Math.max(1, numOr(f, 'moq', 6)), srp: numOr(f, 'srp', 0) || null,
+    images: lines(str(f, 'images')), materials: str(f, 'materials') || null, tags: lines(str(f, 'tags')).map(t => t.toLowerCase()).slice(0, 13), moq, srp: numOr(f, 'srp', 0) || null,
     weightGrams: numOr(f, 'weightGrams', 0) || null, leadTimeDays: numOr(f, 'leadTimeDays', 21), customizable: f.get('customizable') === 'on', sampleAvailable: f.get('sampleAvailable') === 'on', samplePrice: numOr(f, 'samplePrice', 0) || null,
     tiers, variants: parseVariants(str(f, 'variants')),
   };
@@ -37,3 +44,15 @@ export function parseCsv(text: string) {
   return rows.map(r => Object.fromEntries(head.map((h, i) => [h, (r[i] ?? '').trim()])));
 }
 export const CSV_TEMPLATE = 'name,description,category,state,art_form,moq,price,price_tiers,srp,cost,images,materials,lead_days,customizable,sample_price,variants,tags,weight_grams\n"Hand Block Printed Cushion Cover","Hand block printed cotton cushion, 16 inch","Textiles & Soft Furnishings","Rajasthan","Block Printing",12,6.20,"12:6.20|48:5.70|144:5.20",16,3.2,"https://example.com/photo1.jpg|https://example.com/photo2.jpg","Cotton, natural dye",21,yes,8,"Colour:Indigo|Ochre","cushion|block print",350\n';
+
+// Rules for sending a product to review (drafts can be saved with just a name). Returns an error message or ''.
+export function reviewProblems(d: { name: string; description: string; categoryId: string; images: string[]; srp: number | null; tiers: { minQty: number; unitPrice: number }[] }) {
+  if (d.name.length < 5) return 'Give the product a clear name (at least 5 characters).';
+  if (d.description.length < 60) return 'Please write a description of at least 60 characters: what it is, how it is made and what it is used for.';
+  if (!d.categoryId) return 'Choose a category.';
+  if (d.images.length < 3) return 'Add at least 3 photos (cover, a close-up detail and one showing size or use).';
+  if (!d.tiers.length) return 'Add your wholesale price.';
+  for (let i = 1; i < d.tiers.length; i++) { if (d.tiers[i].minQty <= d.tiers[i - 1].minQty) return 'Each price tier needs a higher quantity than the one before.'; if (d.tiers[i].unitPrice > d.tiers[i - 1].unitPrice) return 'Larger quantities should have an equal or lower price per unit.'; }
+  if (d.srp && d.tiers[0].unitPrice > d.srp * 0.8) return 'Your wholesale price must be at most 80% of the suggested retail price (retailers normally need to double their cost).';
+  return '';
+}

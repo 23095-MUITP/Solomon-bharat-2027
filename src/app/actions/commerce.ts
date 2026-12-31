@@ -21,7 +21,7 @@ export async function addToCart(f: FormData) {
   const p = await db.product.findUnique({ where: { id: productId } });
   if (!p || p.status !== 'LIVE') redirect('/shop');
   const sample = str(f, 'mode') === 'sample';
-  const qty = sample ? 1 : Math.max(p.moq, numOr(f, 'qty', p.moq));
+  const qty = sample ? 1 : Math.ceil(Math.max(p.moq, numOr(f, 'qty', p.moq)) / (p.caseSize || 1)) * (p.caseSize || 1);
   const variantLabel = str(f, 'variant') || null, note = str(f, 'note') || null;
   const existing = await db.cartItem.findFirst({ where: { userId: u.id, productId, variantLabel, sample } });
   if (existing) await db.cartItem.update({ where: { id: existing.id }, data: { qty: sample ? 1 : existing.qty + qty, note: note ?? existing.note } });
@@ -31,7 +31,7 @@ export async function addToCart(f: FormData) {
 }
 export async function updateCartQty(f: FormData) {
   const u = await needUser('/cart'); const id = str(f, 'id'); const item = await db.cartItem.findFirst({ where: { id, userId: u.id }, include: { product: true } });
-  if (!item) return; const q = Math.max(item.sample ? 1 : item.product.moq, numOr(f, 'qty', item.qty));
+  if (!item) return; const q = item.sample ? Math.max(1, numOr(f, 'qty', item.qty)) : Math.ceil(Math.max(item.product.moq, numOr(f, 'qty', item.qty)) / (item.product.caseSize || 1)) * (item.product.caseSize || 1);
   await db.cartItem.update({ where: { id }, data: { qty: item.sample ? 1 : q } }); revalidatePath('/cart');
 }
 export async function removeCartItem(f: FormData) { const u = await needUser('/cart'); await db.cartItem.deleteMany({ where: { id: str(f, 'id'), userId: u.id } }); revalidatePath('/cart'); }
