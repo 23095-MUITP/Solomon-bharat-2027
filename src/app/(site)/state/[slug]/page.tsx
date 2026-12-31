@@ -7,6 +7,10 @@ import { getTiles } from '@/lib/tiles';
 import { ProductCard, productInclude } from '@/components/ProductCard';
 import { Empty } from '@/components/ui';
 export const dynamic = 'force-dynamic';
+export async function generateMetadata({ params }: { params: { slug: string } }) {
+  const x = await db.state.findUnique({ where: { slug: params.slug } }); if (!x) return {};
+  return { title: `${x.name} wholesale handmade products`, description: `Wholesale handmade crafts from ${x.name} — ${x.blurb ?? 'sourced directly from artisans'}. Low MOQs, shipped duty-paid worldwide.` };
+}
 export default async function StatePage({ params }: { params: { slug: string } }) {
   const { kind } = await viewer();
   const s = await db.state.findUnique({ where: { slug: params.slug } }); if (!s) notFound();

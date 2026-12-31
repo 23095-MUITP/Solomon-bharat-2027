@@ -1,0 +1,13 @@
+# Solomon Bharat
+
+> B2B wholesale marketplace for handmade Indian products. Curated by Solomon Bharat plus verified independent brands. Delivered duty-paid (DDP) worldwide, low minimum order quantities. Wholesale prices are shown to signed-in buyers.
+
+## Key pages
+- [Shop wholesale](/shop): all products
+- [Shop by state](/states): crafts by Indian state
+- [Art forms](/art-forms): block printing, blue pottery, Dhokra and more
+- [Brands](/brands): verified makers
+- [Request a product](/rfq/new): custom sourcing request
+- [How it works](/how-it-works)
+- [Shipping and DDP](/shipping), [Returns](/returns), [Terms](/terms), [Privacy](/privacy)
+- [Contact](/contact)

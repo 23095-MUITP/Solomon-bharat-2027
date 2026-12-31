@@ -5,6 +5,10 @@ import { viewer } from '@/lib/viewer';
 import { ProductCard, productInclude } from '@/components/ProductCard';
 import { Empty } from '@/components/ui';
 export const dynamic = 'force-dynamic';
+export async function generateMetadata({ params }: { params: { slug: string } }) {
+  const x = await db.artForm.findUnique({ where: { slug: params.slug } }); if (!x) return {};
+  return { title: `${x.name} wholesale handmade products`, description: `Wholesale ${x.name} products from India — ${x.blurb ?? 'made by skilled artisans'}. Low MOQs, shipped duty-paid worldwide.` };
+}
 export default async function ArtPage({ params }: { params: { slug: string } }) {
   const { kind } = await viewer(); const a = await db.artForm.findUnique({ where: { slug: params.slug } }); if (!a) notFound();
   const products = await db.product.findMany({ where: { artFormId: a.id, status: 'LIVE' }, include: productInclude });

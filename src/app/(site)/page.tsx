@@ -8,6 +8,7 @@ import { viewer } from '@/lib/viewer';
 import { Motif } from '@/components/ui';
 
 export const dynamic = 'force-dynamic';
+export const metadata = { title: { absolute: 'Solomon Bharat — Wholesale Handmade Products from India (DDP)' }, alternates: { canonical: '/' } };
 export default async function Home() {
   const { kind } = await viewer();
   const tiles = await getTiles();
@@ -39,14 +40,14 @@ export default async function Home() {
     {/* Trust */}
     <section className="container-x grid gap-4 py-10 sm:grid-cols-2 lg:grid-cols-4">
       {[[Truck, 'Delivered duty-paid', 'DDP shipping — no customs surprises, the price you see is final.'], [Layers, 'Low minimums', 'Start with 6–12 pieces per style. Volume breaks as you grow.'], [ShieldCheck, 'Verified makers', 'Every brand is vetted. We inspect before anything ships.'], [Sparkles, 'Made-to-order & custom', 'Colours, sizes, private label — or request something new.']].map(([I, t, d]: any) => (
-        <div key={t} className="flex gap-3"><div className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-clay/10 text-clay"><I size={20} /></div><div><h3 className="text-base">{t}</h3><p className="mt-0.5 text-sm text-muted">{d}</p></div></div>))}
+        <div key={t} className="flex gap-3"><div className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-clay/10 text-clay"><I size={20} /></div><div><h2 className="text-base">{t}</h2><p className="mt-0.5 text-sm text-muted">{d}</p></div></div>))}
     </section>
     {/* States */}
     <section className="container-x py-12">
       <div className="mb-6 flex items-end justify-between"><div><p className="eyebrow">Explore India</p><h2 className="text-3xl md:text-4xl">Shop by state</h2></div><Link href="/states" className="link text-sm">All states →</Link></div>
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">{states.map(s => (
         <Link key={s.id} href={`/state/${s.slug}`} className="group card stitch overflow-hidden transition hover:-translate-y-0.5 hover:shadow-lift"><div className="aspect-[5/3] overflow-hidden"><div className="h-full w-full transition duration-500 group-hover:scale-105"><ProductImage src={tiles.state[s.slug]} seed={s.slug} hue={s.hue} alt={s.name} className="h-full w-full" /></div></div>
-          <div className="p-4"><h3 className="text-lg">{s.name}</h3><p className="mt-0.5 line-clamp-2 text-xs text-muted">{s.blurb}</p><p className="mt-2 text-[11px] font-bold uppercase tracking-wider text-clay">{s._count.products} products</p></div></Link>))}</div>
+          <div className="p-4"><h2 className="text-lg">{s.name}</h2><p className="mt-0.5 line-clamp-2 text-xs text-muted">{s.blurb}</p><p className="mt-2 text-[11px] font-bold uppercase tracking-wider text-clay">{s._count.products} products</p></div></Link>))}</div>
     </section>
     {/* Art forms */}
     <section className="bg-paper/70 py-12 border-y border-sand"><div className="container-x">
@@ -62,14 +63,14 @@ export default async function Home() {
     <section className="container-x pb-6"><div className="card stitch grid gap-8 p-8 md:grid-cols-3 md:p-12">
       <div className="md:col-span-3"><p className="eyebrow">How it works</p><h2 className="text-3xl md:text-4xl">From a village workshop to your shelf</h2></div>
       {[['1', 'Sign up free', 'Create a wholesale account and unlock prices, MOQs and suggested retail prices.'], ['2', 'Order or request', 'Buy ready stock, order samples first, or send a request for something custom.'], ['3', 'We inspect & ship', 'Makers send to our hub, we quality-check, then ship door-to-door with duties paid.']].map(([n, t, d]) => (
-        <div key={n}><div className="mb-3 grid h-10 w-10 place-items-center rounded-full bg-indigo font-display text-lg text-paper">{n}</div><h3 className="text-xl">{t}</h3><p className="mt-1.5 text-sm text-muted">{d}</p></div>))}
+        <div key={n}><div className="mb-3 grid h-10 w-10 place-items-center rounded-full bg-indigo font-display text-lg text-paper">{n}</div><h2 className="text-xl">{t}</h2><p className="mt-1.5 text-sm text-muted">{d}</p></div>))}
     </div></section>
     {/* Three doors */}
     <section className="container-x grid gap-5 py-12 md:grid-cols-3">
       {[[Store, 'For brands & makers', 'Reach international retailers. Free to list. Keep 100% on buyers you bring yourself.', '/sell', 'Apply to sell'], [Users, 'For agents', 'Resell Indian handmade to your B2B clients with branded PDF catalogues and your own markup.', '/agents', 'Become an agent'], [FileText, 'Need something specific?', 'Tell us the product, quantity and budget — we’ll source it from the right artisans.', '/rfq/new', 'Request a product']].map(([I, t, d, h, c]: any) => (
-        <div key={t} className="card flex flex-col p-7"><I className="text-clay" size={26} /><h3 className="mt-4 text-2xl">{t}</h3><p className="mt-2 flex-1 text-sm text-muted">{d}</p><Link href={h} className="btn-indigo mt-5 w-fit">{c} <ArrowRight size={15} /></Link></div>))}
+        <div key={t} className="card flex flex-col p-7"><I className="text-clay" size={26} /><h2 className="mt-4 text-2xl">{t}</h2><p className="mt-2 flex-1 text-sm text-muted">{d}</p><Link href={h} className="btn-indigo mt-5 w-fit">{c} <ArrowRight size={15} /></Link></div>))}
     </section>
     {brands.length > 0 && <section className="container-x pb-6"><div className="mb-5"><p className="eyebrow">Meet the makers</p><h2 className="text-3xl md:text-4xl">Brands on Solomon Bharat</h2></div>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{brands.map(b => <Link key={b.id} href={`/brand/${b.slug}`} className="card flex items-center gap-4 p-4 transition hover:shadow-lift"><div className="h-16 w-16 shrink-0 overflow-hidden rounded-full border border-sand"><ProductImage src={b.logoUrl} seed={b.slug} alt={b.brandName} className="h-full w-full" /></div><div><h3 className="text-lg">{b.brandName}</h3><p className="text-xs text-muted">{b.city}{b.state ? `, ${b.state.name}` : ''}</p><p className="mt-1 line-clamp-1 text-xs text-ink/70">{b.makes}</p></div></Link>)}</div></section>}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{brands.map(b => <Link key={b.id} href={`/brand/${b.slug}`} className="card flex items-center gap-4 p-4 transition hover:shadow-lift"><div className="h-16 w-16 shrink-0 overflow-hidden rounded-full border border-sand"><ProductImage src={b.logoUrl} seed={b.slug} alt={b.brandName} className="h-full w-full" /></div><div><h2 className="text-lg">{b.brandName}</h2><p className="text-xs text-muted">{b.city}{b.state ? `, ${b.state.name}` : ''}</p><p className="mt-1 line-clamp-1 text-xs text-ink/70">{b.makes}</p></div></Link>)}</div></section>}
   </>);
 }

@@ -19,7 +19,7 @@ export function ProductCard({ p, viewer, agentDiscount = 12 }: { p: P; viewer: '
       </div>
       <div className="p-4">
         <p className="text-[11px] font-bold uppercase tracking-wider text-clay">{p.state?.name ?? 'India'}{p.artForm ? ` · ${p.artForm.name}` : ''}</p>
-        <h3 className="mt-1 line-clamp-2 min-h-[2.6em] text-[17px] leading-snug">{p.name}</h3>
+        <h2 className="mt-1 line-clamp-2 min-h-[2.6em] text-[17px] leading-snug">{p.name}</h2>
         <div className="mt-3 flex items-end justify-between border-t border-dashed border-sand pt-3">
           {viewer === 'ANON' ? <span className="flex items-center gap-1.5 text-xs font-semibold text-indigo"><Lock size={13} /> Sign up for wholesale price</span> :
             <div><p className="font-display text-xl leading-none">{usd(price)}<span className="text-xs font-sans text-muted"> /unit</span></p>{p.srp && <p className="mt-1 text-[11px] text-muted">Suggested retail {usd(p.srp, 0)}</p>}</div>}

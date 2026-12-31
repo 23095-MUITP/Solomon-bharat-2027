@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
-import type { ReactNode } from 'react';
+import { cloneElement, isValidElement, useId } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 
 export function PageHeader({ title, sub, eyebrow, actions }: { title: string; sub?: string; eyebrow?: string; actions?: ReactNode }) {
   return (<div className="mb-6 flex flex-wrap items-end justify-between gap-3">
@@ -8,7 +9,7 @@ export function PageHeader({ title, sub, eyebrow, actions }: { title: string; su
     {actions && <div className="flex flex-wrap gap-2">{actions}</div>}</div>);
 }
 export function Card({ children, className = '', title, action }: { children: ReactNode; className?: string; title?: string; action?: ReactNode }) {
-  return (<section className={cn('card-pad', className)}>{(title || action) && <div className="mb-4 flex items-center justify-between gap-2">{title && <h3 className="text-lg">{title}</h3>}{action}</div>}{children}</section>);
+  return (<section className={cn('card-pad', className)}>{(title || action) && <div className="mb-4 flex items-center justify-between gap-2">{title && <h2 className="text-lg">{title}</h2>}{action}</div>}{children}</section>);
 }
 export function Stat({ label, value, sub, tone = 'clay', spark }: { label: string; value: string; sub?: string; tone?: 'clay' | 'sage' | 'indigo' | 'turmeric'; spark?: number[] }) {
   const col = { clay: '#B5543A', sage: '#6B7A4F', indigo: '#2F3E5C', turmeric: '#D79B2B' }[tone];
@@ -43,7 +44,12 @@ const tone: Record<string, string> = {
 };
 export function Status({ s }: { s: string }) { return <span className={tone[s] ?? 'badge-muted'}>{s.replace(/_/g, ' ')}</span>; }
 export function Field({ label, hint, children, className = '' }: { label: string; hint?: string; children: ReactNode; className?: string }) {
-  return <div className={className}><label className="label">{label}</label>{children}{hint && <p className="hint">{hint}</p>}</div>;
+  const id = useId();
+  // Link the label to its control (screen readers, autofill, click-to-focus).
+  const direct = isValidElement(children) && typeof (children as any).type === 'string' && ['input', 'select', 'textarea'].includes((children as any).type);
+  const control = direct ? cloneElement(children as ReactElement<any>, { id: (children as any).props.id ?? id }) : children;
+  const forId = direct ? (children as any).props.id ?? id : undefined;
+  return <div className={className} role={direct ? undefined : 'group'} aria-labelledby={direct ? undefined : id + '-l'}><label id={id + '-l'} htmlFor={forId} className="label">{label}</label>{control}{hint && <p className="hint">{hint}</p>}</div>;
 }
 export function Notice({ kind = 'info', children }: { kind?: 'info' | 'error' | 'ok'; children: ReactNode }) {
   const c = { info: 'border-indigo/30 bg-indigo/8 text-indigo', error: 'border-clay/40 bg-clay/10 text-clay-dark', ok: 'border-sage/40 bg-sage/12 text-[#46532f]' }[kind];

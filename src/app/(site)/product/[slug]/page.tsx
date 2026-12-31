@@ -15,7 +15,7 @@ import { Notice, Field } from '@/components/ui';
 export const dynamic = 'force-dynamic';
 export async function generateMetadata({ params }: { params: { slug: string } }) {
   const p = await db.product.findUnique({ where: { slug: params.slug } });
-  return p ? { title: p.name, description: p.description.slice(0, 155) } : {};
+  return p ? { title: p.name.length > 45 ? { absolute: p.name } : p.name, description: (p.description.length >= 120 ? p.description : `${p.description} Wholesale from verified Indian makers, low MOQs, shipped duty-paid.`).slice(0, 158) } : {};
 }
 export default async function ProductPage({ params, searchParams }: { params: { slug: string }; searchParams: { error?: string } }) {
   const { user, kind } = await viewer(); const s = await getSettings();
@@ -40,6 +40,7 @@ export default async function ProductPage({ params, searchParams }: { params: { 
         </div>
         <div>
           <p className="text-xs font-bold uppercase tracking-wider text-clay">{p.state && <Link href={`/state/${p.state.slug}`} className="hover:underline">{p.state.name}</Link>}{p.artForm && <> · <Link href={`/art-form/${p.artForm.slug}`} className="hover:underline">{p.artForm.name}</Link></>}</p>
+          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@type': 'Product', name: p.name, description: p.description, image: p.images, category: p.category.name, brand: { '@type': 'Brand', name: p.seller?.brandName ?? 'Solomon Bharat' } }) }} />
           <h1 className="mt-2 text-3xl leading-tight md:text-[40px]">{p.name}</h1>
           <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-muted">
             {p.seller ? <Link href={`/brand/${p.seller.slug}`} className="link">by {p.seller.brandName}</Link> : <span className="badge bg-ink text-paper">Curated by Solomon Bharat</span>}

@@ -21,7 +21,7 @@ export async function SiteHeader() {
       <div className="container-x flex h-[68px] items-center gap-6">
         <Logo />
         <nav className="hidden flex-1 items-center gap-0.5 lg:flex">{nav.map(([h, l]) => <Link key={h} href={h} className="whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium text-ink/80 hover:bg-sand/60 hover:text-ink">{l}</Link>)}</nav>
-        <form action="/shop" className="relative ml-auto hidden xl:block"><Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" /><input name="q" placeholder="Search block print, brass, pottery…" className="input w-56 pl-9 !rounded-full" /></form>
+        <form action="/shop" className="relative ml-auto hidden xl:block"><Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" /><input name="q" aria-label="Search products" placeholder="Search block print, brass, pottery…" className="input w-56 pl-9 !rounded-full" /></form>
         <div className="ml-auto flex shrink-0 items-center gap-2 xl:ml-0">
           {user ? (<>
             <Link href="/cart" className="btn-ghost relative !px-3" aria-label="Cart"><ShoppingBag size={18} />{cart > 0 && <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-clay px-1 text-[10px] font-bold text-paper">{cart}</span>}</Link>
@@ -47,7 +47,7 @@ export function SiteFooter() {
       <div className="motif opacity-50" />
       <div className="container-x grid gap-10 py-14 md:grid-cols-[1.4fr_repeat(4,1fr)]">
         <div><Logo light /><p className="mt-4 max-w-xs text-sm leading-relaxed text-paper/65">Handmade India for the world’s independent retailers. Curated, verified and shipped duty-paid from the source.</p></div>
-        {cols.map(([t, ls]) => <div key={t}><h4 className="mb-3 !font-sans text-xs font-bold uppercase tracking-[0.16em] !text-turmeric">{t}</h4><ul className="space-y-2 text-sm">{ls.map(([h, l]) => <li key={h}><Link href={h} className="hover:text-paper">{l}</Link></li>)}</ul></div>)}
+        {cols.map(([t, ls]) => <div key={t}><p className="mb-3 font-sans text-xs font-bold uppercase tracking-[0.16em] text-turmeric">{t}</p><ul className="space-y-2 text-sm">{ls.map(([h, l]) => <li key={h}><Link href={h} className="hover:text-paper">{l}</Link></li>)}</ul></div>)}
       </div>
       <div className="border-t border-paper/10 py-5 text-center text-xs text-paper/50">© {new Date().getFullYear()} Solomon Bharat Private Limited · Made with care in India</div>
     </footer>
