@@ -7,7 +7,7 @@ export default function ApplyAgent({ searchParams }: { searchParams: { error?: s
     {searchParams.error && <div className="mt-6"><Notice kind="error">{searchParams.error}</Notice></div>}
     <form action={applyAgent} className="card stitch mt-8 grid gap-4 p-6 sm:grid-cols-2 md:p-8">
       <Field label="Your name"><input name="name" required className="input" /></Field><Field label="Email"><input name="email" type="email" required className="input" /></Field>
-      <Field label="Password"><input name="password" type="password" minLength={8} required className="input" /></Field><Field label="Phone / WhatsApp"><input name="phone" className="input" /></Field>
+      <Field label="Password"><input name="password" type="password" minLength={8} required className="input" /></Field><Field label="Mobile / WhatsApp number" hint="Include the country code"><input name="phone" type="tel" required className="input" placeholder="+44 7700 900123" autoComplete="tel" /></Field>
       <Field label="Company / trading name"><input name="company" required className="input" /></Field><Field label="Where are you based? (city, country)"><input name="basedIn" required className="input" /></Field>
       <Field label="Website / LinkedIn / Instagram" className="sm:col-span-2"><input name="website" className="input" /></Field>
       <Field label="Why are you interested in being an agent?" className="sm:col-span-2"><textarea name="whyInterested" required className="input" /></Field>

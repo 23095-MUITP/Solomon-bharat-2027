@@ -1,9 +1,11 @@
 import Link from 'next/link';
 import { Percent, Globe2, Boxes, Link2 } from 'lucide-react';
+import { ProductImage } from '@/components/Art';
 export const metadata = { title: 'Sell with Solomon Bharat' };
 export default function Sell() {
   return (<div className="container-x py-14"><p className="eyebrow">For brands &amp; makers</p><h1 className="max-w-3xl text-4xl md:text-6xl">Reach the world’s independent retailers — <span className="scribble italic">free to list.</span></h1>
     <p className="mt-5 max-w-2xl text-lg text-muted">We handle export paperwork, payments, quality checks and DDP shipping. You make beautiful things and ship to our hub.</p><div className="mt-7 flex gap-3"><Link href="/apply/seller" className="btn-primary">Apply to sell</Link><Link href="/login" className="btn-outline">Brand sign in</Link></div>
+    <div className="mt-10 overflow-hidden rounded-2xl"><ProductImage src="/banners/sell-with-us.jpg" seed="sell-banner" alt="Block printing tools, fabrics and dyes" className="h-48 w-full md:h-72" /></div>
     <div className="mt-14 grid gap-5 md:grid-cols-2">{[[Percent, 'Simple, fair commission', '25% on the first order from a new buyer, 15% on repeat orders. You set your own wholesale prices — we deduct commission from the order value at payout.'], [Link2, '0% on your own buyers', 'Already have B2B customers? Send them your personal link. Orders from buyers you bring stay at 0% commission — you keep 100%. And they become part of the Solomon Bharat network.'], [Globe2, 'We export for you', 'We are the exporter of record using our licences. You ship to our hub in India — no IEC needed to start.'], [Boxes, 'Tools that save time', 'A dashboard for products, orders, RFQs and payouts, with an AI assistant that explains your numbers.']].map(([I, t, d]: any) => <div key={t} className="card stitch p-7"><I className="text-clay" /><h2 className="mt-3 text-2xl">{t}</h2><p className="mt-2 text-muted">{d}</p></div>)}</div>
     <h2 className="mt-16 text-3xl">Who we’re looking for</h2><p className="mt-3 max-w-2xl text-muted">Trustworthy brands with a good product category, strong content and a certain stage of maturity. Exporting already is great, but not required. We review every application personally within 3 working days.</p></div>);
 }

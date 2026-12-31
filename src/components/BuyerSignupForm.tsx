@@ -14,7 +14,7 @@ export function BuyerSignupForm({ error }: { error?: string }) {
       <Field label="Your name"><input name="name" required className="input" autoComplete="name" /></Field>
       <Field label="Work email"><input name="email" type="email" required className="input" autoComplete="email" /></Field>
       <Field label="Password" hint="At least 8 characters"><input name="password" type="password" minLength={8} required className="input" autoComplete="new-password" /></Field>
-      <Field label="Phone / WhatsApp"><input name="phone" className="input" placeholder="+1 555 0100" /></Field>
+      <Field label="Mobile / WhatsApp number" hint="Include the country code"><input name="phone" type="tel" required className="input" placeholder="+1 555 010 0100" autoComplete="tel" /></Field>
       <Field label="Your country"><select name="country" className="input" value={country} onChange={e => setCountry(e.target.value)}>{COUNTRIES.map(c => <option key={c}>{c}</option>)}</select></Field>
       <Field label="Business type"><select name="businessType" className="input">{['Boutique / gift shop', 'Home décor store', 'Online store', 'Interior designer', 'Hotel / hospitality', 'Wholesaler / distributor', 'Other'].map(c => <option key={c}>{c}</option>)}</select></Field>
       <div className="sm:col-span-2"><span className="label">Where is your business at?</span>
@@ -23,9 +23,9 @@ export function BuyerSignupForm({ error }: { error?: string }) {
         <Field label="Company name"><input name="company" className="input" required /></Field>
         <Field label="Website or Instagram"><input name="website" className="input" placeholder="https://" /></Field>
         <Field label="Country of registration"><select name="vCountry" className="input" value={country} onChange={e => setCountry(e.target.value)}>{COUNTRIES.map(c => <option key={c}>{c}</option>)}</select></Field>
-        <Field label={label} hint="Helps us verify you quickly. You can add it later."><input name="vId" className="input" /></Field>
+        <Field label={label} hint="Required. We use it to verify your business."><input name="vId" required className="input" /></Field>
         <input type="hidden" name="vLabel" value={label} />
-        <Field label="Link to a verification document (optional)" className="sm:col-span-2" hint="Business licence, tax certificate or shop photo — a shareable link is fine."><input name="vDoc" className="input" placeholder="https://" /></Field></>) : (<>
+        <Field label="Link to a verification document" className="sm:col-span-2" hint="Required. Business licence or tax certificate — a shareable link (Google Drive, Dropbox) is fine."><input name="vDoc" type="url" required className="input" placeholder="https://" /></Field></>) : (<>
         <Field label="Planned business name"><input name="plannedName" className="input" required /></Field>
         <Field label="Website or Instagram (if any)"><input name="website" className="input" placeholder="https://" /></Field></>)}
       <div className="sm:col-span-2 flex items-center justify-between gap-4 pt-2"><p className="text-xs text-muted">By creating an account you agree to our <a className="link" href="/terms">Terms</a> and <a className="link" href="/privacy">Privacy Policy</a>.</p><button className="btn-primary">Create account &amp; see prices</button></div>

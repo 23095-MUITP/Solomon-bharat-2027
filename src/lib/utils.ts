@@ -9,6 +9,10 @@ export const rand = (n = 6) => Math.random().toString(36).slice(2, 2 + n).toUppe
 export const orderNumber = () => `SB-${new Date().getFullYear().toString().slice(2)}${String(new Date().getMonth() + 1).padStart(2, '0')}-${rand(5)}`;
 export const lines = (s: string | null | undefined) => (s ?? '').split(/\n|,/).map(x => x.trim()).filter(Boolean);
 export const str = (f: FormData, k: string) => String(f.get(k) ?? '').trim();
+// Mobile numbers must include the country code (e.g. +91 98765 43210) and have 8–15 digits.
+export const phoneOk = (p: string) => /^\+?[0-9 ()\-]{8,20}$/.test(p.trim()) && p.replace(/\D/g, '').length >= 8 && p.replace(/\D/g, '').length <= 15;
+export const urlOk = (u: string) => /^https?:\/\/\S+\.\S+/i.test(u.trim());
+export const PHONE_MSG = 'Please enter a valid mobile number with country code, for example +91 98765 43210.';
 export const numOr = (f: FormData, k: string, d = 0) => { const v = Number(f.get(k)); return Number.isFinite(v) && f.get(k) !== '' && f.get(k) !== null ? v : d; };
 export const COUNTRIES = ['United States','United Kingdom','Canada','Australia','Germany','France','Netherlands','Italy','Spain','Sweden','Denmark','Switzerland','United Arab Emirates','Singapore','Japan','New Zealand','Ireland','Saudi Arabia','Qatar','India','Other'];
 // Business registration number label by country

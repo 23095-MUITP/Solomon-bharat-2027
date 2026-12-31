@@ -107,6 +107,7 @@ model SellerProfile {
   instagram   String?
   iec         String?
   gst         String?
+  verificationDocUrl String?
   pan         String?
   stateId     String?
   state       State? @relation(fields: [stateId], references: [id])

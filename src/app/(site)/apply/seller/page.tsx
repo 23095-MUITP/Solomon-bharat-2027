@@ -10,7 +10,7 @@ export default async function ApplySeller({ searchParams }: { searchParams: { er
     <form action={applySeller} className="card stitch mt-8 grid gap-4 p-6 sm:grid-cols-2 md:p-8">
       <h2 className="sm:col-span-2 text-xl">Your account</h2>
       <Field label="Your name"><input name="name" required className="input" /></Field><Field label="Email"><input name="email" type="email" required className="input" /></Field>
-      <Field label="Password" hint="8+ characters"><input name="password" type="password" minLength={8} required className="input" /></Field><Field label="Phone / WhatsApp"><input name="phone" required className="input" /></Field>
+      <Field label="Password" hint="8+ characters"><input name="password" type="password" minLength={8} required className="input" /></Field><Field label="Mobile / WhatsApp number" hint="Include the country code"><input name="phone" type="tel" required className="input" placeholder="+91 98765 43210" autoComplete="tel" /></Field>
       <h2 className="sm:col-span-2 mt-4 text-xl">Your brand</h2>
       <Field label="Brand name"><input name="brandName" required className="input" /></Field><Field label="Website"><input name="website" className="input" placeholder="https://" /></Field>
       <Field label="Instagram"><input name="instagram" className="input" placeholder="@yourbrand" /></Field>
@@ -21,7 +21,8 @@ export default async function ApplySeller({ searchParams }: { searchParams: { er
       <h2 className="sm:col-span-2 mt-4 text-xl">Export readiness</h2>
       <Field label="Are you exporting today?"><select name="isExporting" className="input"><option value="no">Not yet</option><option value="yes">Yes</option></select></Field><Field label="Countries you export to"><input name="exportsTo" className="input" placeholder="USA, UK, UAE…" /></Field>
       <Field label="Monthly sales volume"><select name="monthlyVolume" className="input">{['Under ₹50K', '₹50K–1L', '₹1L–5L', '₹5L–10L', '₹10L–25L', '₹25L+'].map(v => <option key={v}>{v}</option>)}</select></Field><Field label="IEC (Import-Export Code)"><input name="iec" className="input" /></Field>
-      <Field label="GST number"><input name="gst" className="input" /></Field><Field label="PAN"><input name="pan" className="input" /></Field>
+      <Field label="GSTIN / Udyam number" hint="Required"><input name="gst" required className="input" /></Field><Field label="PAN"><input name="pan" className="input" /></Field>
+      <Field label="Link to a verification document" className="sm:col-span-2" hint="Required. GST certificate or Udyam registration — a shareable link (Google Drive, Dropbox) is fine."><input name="vDoc" type="url" required className="input" placeholder="https://" /></Field>
       <Field label="Links to product photos &amp; samples" className="sm:col-span-2" hint="One link per line — Google Drive, Instagram posts, website pages."><textarea name="photos" className="input" /></Field>
       <div className="sm:col-span-2 flex justify-end pt-2"><button className="btn-primary">Submit application</button></div></form></div>);
 }

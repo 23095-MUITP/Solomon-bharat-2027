@@ -6,7 +6,7 @@ import { getUser } from '@/lib/auth';
 import { getSettings } from '@/lib/settings';
 import { unitPriceFor, agentPrice, basePrice } from '@/lib/pricing';
 import { computeCommission } from '@/lib/commission';
-import { str, numOr, orderNumber, lines, rand } from '@/lib/utils';
+import { str, numOr, orderNumber, lines, rand, phoneOk, PHONE_MSG } from '@/lib/utils';
 import { notifyAdmins, notifyUser, audit } from '@/lib/notify';
 import { track } from '@/lib/track';
 import { priceCart, markPaid } from '@/lib/orders';
@@ -98,7 +98,9 @@ export async function addReview(f: FormData) {
   revalidatePath(`/product/${slug}`);
 }
 export async function contactUs(f: FormData) {
-  await db.contactMessage.create({ data: { name: str(f, 'name'), email: str(f, 'email'), message: str(f, 'message') } });
-  await notifyAdmins('Contact form', `${str(f, 'name')} <${str(f, 'email')}>: ${str(f, 'message')}`);
+  if (!phoneOk(str(f, 'phone'))) redirect(`/contact?error=${encodeURIComponent(PHONE_MSG)}`);
+  const msg = `${str(f, 'message')}\n\nMobile: ${str(f, 'phone')}`;
+  await db.contactMessage.create({ data: { name: str(f, 'name'), email: str(f, 'email'), message: msg } });
+  await notifyAdmins('Contact form', `${str(f, 'name')} <${str(f, 'email')}> ${str(f, 'phone')}: ${str(f, 'message')}`);
   redirect('/contact?sent=1');
 }
