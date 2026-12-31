@@ -38,3 +38,6 @@ npm run dev
 ## Notes
 - Demo data can be removed any time: Admin → Settings → "Delete all demo data".
 - Commission, agent discount, shipping rates and FX are editable in Admin → Settings.
+
+## Site address
+The public address is set by the `APP_URL` environment variable in Vercel (currently https://solomon-bharat-2027.vercel.app). It drives the sitemap, canonical links and social previews, so update it and redeploy when a custom domain is added.
