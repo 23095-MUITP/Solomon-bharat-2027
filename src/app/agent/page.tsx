@@ -1,11 +1,12 @@
 import Link from 'next/link';
 import { requireRole } from '@/lib/auth';
 import { db } from '@/lib/db';
+import { ReplyForm } from '@/components/ReplyForm';
 import { PageHeader, Notice, Stat, Card } from '@/components/ui';
 export const dynamic = 'force-dynamic';
 export default async function AgentHome() {
   const u = await requireRole('AGENT'); const a = u.agent!;
-  if (a.status !== 'APPROVED') return (<><PageHeader eyebrow="Application" title={a.status === 'REJECTED' ? 'Application not approved' : 'Application under review'} /><Notice kind={a.status === 'REJECTED' ? 'error' : 'info'}>{a.status === 'APPLIED' && 'Thanks for applying! We review every agent personally and will reply within 3 working days.'}{a.status === 'MORE_INFO' && `We need more information: ${a.adminNotes ?? ''}`}{a.status === 'REJECTED' && `We’re unable to approve your agent account right now. ${a.adminNotes ?? ''}`}</Notice></>);
+  if (a.status !== 'APPROVED') return (<><PageHeader eyebrow="Application" title={a.status === 'REJECTED' ? 'Application not approved' : 'Application under review'} /><Notice kind={a.status === 'REJECTED' ? 'error' : 'info'}>{a.status === 'APPLIED' && 'Thanks for applying! We review every agent personally and will reply within 3 working days.'}{a.status === 'MORE_INFO' && `We need more information: ${a.adminNotes ?? ''}. Reply below and we’ll review again.`}{a.status === 'REJECTED' && `We’re unable to approve your agent account right now. ${a.adminNotes ?? ''}`}</Notice>{a.status === 'MORE_INFO' && <ReplyForm />}</>);
   const cats = await db.catalogue.count({ where: { agentId: u.id } });
   return (<><PageHeader eyebrow="Agent portal" title={`Welcome, ${u.name.split(' ')[0]}`} sub="Build branded catalogues with your own markup, then send them to your clients." actions={<Link href="/agent/catalogues/new" className="btn-primary">+ New catalogue</Link>} />
     <div className="grid gap-4 sm:grid-cols-3"><Stat label="Catalogues created" value={String(cats)} /><Stat label="Default markup" value={`${a.defaultMarkup}%`} tone="sage" /><Stat label="Your agent rate" value="Exclusive" sub="shown on every product" tone="indigo" /></div>

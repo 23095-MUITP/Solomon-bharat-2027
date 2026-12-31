@@ -143,3 +143,5 @@ export async function saveTilePhotos(f: FormData) {
   await db.setting.upsert({ where: { key: 'tileImages' }, update: { value: out as any }, create: { key: 'tileImages', value: out as any } });
   await audit(a.id, 'photos.save'); done('/admin/photos');
 }
+
+export async function setMessageHandled(f: FormData) { const a = await admin(); const id = str(f, 'id'); await db.setting.upsert({ where: { key: `mh:${id}` }, update: { value: true }, create: { key: `mh:${id}`, value: true } }); await audit(a.id, 'message.handled', 'ContactMessage', id); done('/admin/messages'); }

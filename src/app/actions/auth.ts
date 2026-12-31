@@ -42,6 +42,7 @@ export async function registerBuyer(f: FormData) {
   await signIn(u.id, 'BUYER');
   await track('signup', u.id, { role: 'BUYER', country: u.country, referral: !!refSeller });
   await notifyUser(u, 'Welcome to Solomon Bharat', `Hi ${name}, your wholesale account is ready. Browse handmade products from every state of India, delivered duty-paid.`);
+  const { sendVerification } = await import('./account'); await sendVerification(u).catch(() => {});
   await notifyAdmins('New buyer signup', `${name} (${email}) from ${u.country}${isNew ? ' — new business' : ''}${refSeller ? ` — referred by ${refSeller.brandName}` : ''}`);
   redirect('/shop?welcome=1');
 }

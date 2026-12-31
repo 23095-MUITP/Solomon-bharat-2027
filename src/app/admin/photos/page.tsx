@@ -1,6 +1,7 @@
 import { db } from '@/lib/db';
 import { getTiles } from '@/lib/tiles';
 import { saveTilePhotos } from '@/app/actions/admin';
+import { ImageInput } from '@/components/ImageInput';
 import { Card, PageHeader } from '@/components/ui';
 export const dynamic = 'force-dynamic';
 export default async function Photos() {
@@ -10,7 +11,7 @@ export default async function Photos() {
     <label className="flex items-center gap-3 border-b border-sand/60 py-2 text-sm">
       <span className="h-12 w-16 shrink-0 overflow-hidden rounded-lg bg-sand/50">{(val || auto) && /* eslint-disable-next-line @next/next/no-img-element */ <img src={val || auto} alt="" className="h-full w-full object-cover" />}</span>
       <span className="w-40 shrink-0 font-medium">{name}</span>
-      <input name={field} defaultValue={val ?? ''} placeholder={auto ? 'Using a product photo — paste a link to override' : 'Paste image link'} className="input !py-1.5" />
+      <span className="flex-1"><ImageInput name={field} compact defaultValue={val ?? ''} placeholder={auto ? 'Using a product photo — upload or paste a link to override' : 'Upload or paste image link'} /></span>
     </label>);
   return (<><PageHeader title="Photos for tiles & home page" sub="Shop-by-state, shop-by-art-form and the home page show your own photos. Leave a row empty and the site automatically uses a photo of a live product from that state or art form — otherwise a soft pattern." />
     <form action={saveTilePhotos} className="space-y-6">

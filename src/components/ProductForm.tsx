@@ -1,3 +1,4 @@
+import { ImageInput } from './ImageInput';
 import { db } from '@/lib/db';
 import { Field } from './ui';
 import type { Product, PriceTier, Variant } from '@prisma/client';
@@ -21,7 +22,7 @@ export async function ProductForm({ action, product, admin = false, sellerId, er
       <Field label="Suggested retail price (USD)"><input name="srp" type="number" step="0.01" defaultValue={p?.srp ?? ''} className="input" /></Field>
       <Field label="Lead time (days)"><input name="leadTimeDays" type="number" defaultValue={p?.leadTimeDays ?? 21} className="input" /></Field><Field label="Weight per unit (grams)"><input name="weightGrams" type="number" defaultValue={p?.weightGrams ?? ''} className="input" /></Field>
       <Field label="Variants" className="sm:col-span-2" hint="One group per line, e.g.  Colour: Indigo, Ochre, Terracotta"><textarea name="variants" defaultValue={variants} className="input" /></Field>
-      <Field label="Photo links" className="sm:col-span-2" hint="One image URL per line (first is the cover). Leave blank to show a placeholder pattern."><textarea name="images" defaultValue={p?.images.join('\n')} className="input" /></Field>
+      <Field label="Photo links" className="sm:col-span-2" hint="One image URL per line (first is the cover). Leave blank to show a placeholder pattern."><ImageInput name="images" multiple defaultValue={p?.images.join('\n') ?? ''} /></Field>
       <Field label="Tags (comma separated)"><input name="tags" defaultValue={p?.tags.join(', ')} className="input" /></Field><Field label="Sample price (USD)"><input name="samplePrice" type="number" step="0.01" defaultValue={p?.samplePrice ?? ''} className="input" /></Field>
       <div className="flex flex-wrap gap-5 text-sm sm:col-span-2"><label className="flex items-center gap-2"><input type="checkbox" name="customizable" defaultChecked={p?.customizable} className="accent-[#B5543A]" /> Customisable</label><label className="flex items-center gap-2"><input type="checkbox" name="sampleAvailable" defaultChecked={p?.sampleAvailable ?? true} className="accent-[#B5543A]" /> Samples available</label>{admin && <label className="flex items-center gap-2"><input type="checkbox" name="featured" defaultChecked={p?.featured} className="accent-[#B5543A]" /> Featured on home</label>}</div>
       {admin && <>

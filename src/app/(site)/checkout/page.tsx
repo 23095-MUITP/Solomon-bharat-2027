@@ -1,3 +1,4 @@
+import { VerifyBanner } from '@/components/VerifyBanner';
 import { redirect } from 'next/navigation';
 import { getUser } from '@/lib/auth';
 import { placeOrder } from '@/app/actions/commerce';
@@ -10,7 +11,7 @@ export default async function Checkout({ searchParams }: { searchParams: { error
   const u = await getUser(); if (!u) redirect('/login?next=/checkout');
   const c = await priceCart(u.id, u.role === 'AGENT' && u.agent?.status === 'APPROVED' ? 'AGENT' : u.role); if (!c.groups.length) redirect('/cart');
   const a: any = u.buyer?.address ?? {};
-  return (<div className="container-x py-10"><h1 className="text-4xl">Checkout</h1>{searchParams.error && <div className="mt-4"><Notice kind="error">{searchParams.error}</Notice></div>}
+  return (<div className="container-x py-10"><h1 className="text-4xl">Checkout</h1><div className="mt-4"><VerifyBanner /></div>{searchParams.error && <div className="mt-4"><Notice kind="error">{searchParams.error}</Notice></div>}
     <form action={placeOrder} className="mt-8 grid gap-8 lg:grid-cols-[1fr_340px]"><div className="card stitch grid gap-4 p-6 sm:grid-cols-2 md:p-8"><h3 className="text-xl sm:col-span-2">Delivery address</h3>
       <Field label="Full name"><input name="name" required defaultValue={u.name} className="input" /></Field><Field label="Company"><input name="company" defaultValue={u.buyer?.companyName ?? u.agent?.companyName ?? ''} className="input" /></Field>
       <Field label="Address line 1" className="sm:col-span-2"><input name="line1" required defaultValue={a.line1} className="input" /></Field><Field label="Address line 2" className="sm:col-span-2"><input name="line2" defaultValue={a.line2} className="input" /></Field>

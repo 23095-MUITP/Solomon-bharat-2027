@@ -1,3 +1,4 @@
+import { LaunchChecklist } from '@/components/LaunchChecklist';
 import Link from 'next/link';
 import { getTop, getSeries, getGrowth, getFinance, getOps, getMarketplace, getProductInsights, getRetention } from '@/lib/metrics';
 import { PageHeader, Stat, Card, Bars, Columns, Tabs, Empty, Status } from '@/components/ui';
@@ -11,6 +12,7 @@ export default async function AdminHome({ searchParams }: { searchParams: { tab?
   const tab = searchParams.tab ?? 'overview'; const [t, s] = await Promise.all([getTop(), getSeries(30)]);
   return (<>
     <PageHeader eyebrow="Last 30 days" title="Business dashboard" sub="Every number the team needs, in one place. Ask the assistant (bottom right) to explain or find what needs attention." />
+    {tab === 'overview' && <LaunchChecklist />}
     <Tabs tabs={TABS} current={tab} base="/admin" />
     {tab === 'overview' && <>
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">

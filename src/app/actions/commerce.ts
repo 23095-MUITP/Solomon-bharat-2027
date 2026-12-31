@@ -46,6 +46,7 @@ export async function placeOrder(f: FormData) {
   const u = await needUser('/checkout');
   const shipTo = { name: str(f, 'name'), company: str(f, 'company'), line1: str(f, 'line1'), line2: str(f, 'line2'), city: str(f, 'city'), state: str(f, 'stateRegion'), postal: str(f, 'postal'), country: str(f, 'country'), phone: str(f, 'phone'), taxId: str(f, 'taxId') };
   if (!shipTo.name || !shipTo.line1 || !shipTo.city || !shipTo.postal || !shipTo.country || !shipTo.phone) redirect(`/checkout?error=${encodeURIComponent('Please complete the delivery address (name, address, city, postcode, country, phone).')}`);
+  { const { emailEnabled, isEmailVerified } = await import('@/lib/tokens'); if (emailEnabled() && !(await isEmailVerified(u.id))) redirect(`/checkout?error=${encodeURIComponent('Please confirm your email first — we sent you a link. Use “Resend” in your account if you can’t find it.')}`); }
   const priced = await priceCart(u.id, u.role === 'AGENT' && u.agent?.status === 'APPROVED' ? 'AGENT' : u.role);
   if (!priced.groups.length) redirect('/cart');
   const checkoutId = 'CH-' + rand(8);
