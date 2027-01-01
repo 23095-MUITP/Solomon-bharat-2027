@@ -9,6 +9,7 @@ import { ProductGallery } from '@/components/ProductGallery';
 import { ProductCard, productInclude } from '@/components/ProductCard';
 import { addToCart, toggleWishlist, addReview } from '@/app/actions/commerce';
 import { sortTiers, agentPrice } from '@/lib/pricing';
+import { parseDescription } from '@/lib/describe';
 import { usd, dateFmt } from '@/lib/utils';
 import { Notice, Field } from '@/components/ui';
 
@@ -28,9 +29,10 @@ export default async function ProductPage({ params, searchParams }: { params: { 
     user ? db.orderItem.count({ where: { productId: p.id, order: { buyerId: user.id, status: 'DELIVERED' } } }) : 0]);
   const tiers = sortTiers(p.tiers); const disc = p.agentDiscount ?? s.agentDiscount; const show = (n: number) => kind === 'AGENT' ? agentPrice(n, disc) : n;
   const avg = p.reviews.length ? p.reviews.reduce((a, r) => a + r.rating, 0) / p.reviews.length : 0;
-  const dt = (p.details ?? {}) as Record<string, string>;
-  const detailRows = ([['Materials', p.materials ?? ''], ['Size (L × B × H)', dt.dimensions?.replace(' (L × B × H)', '') ?? ''], ['Weight', p.weightGrams ? `${p.weightGrams} g` : ''], ['Packed size', dt.packDimensions ?? ''], ['Packed weight', dt.packWeightG ? `${dt.packWeightG} g` : ''], ['Care', dt.care ?? ''], ['Packaging', dt.packaging ?? ''], ['Sold in packs of', p.caseSize > 1 ? String(p.caseSize) : ''], ['Minimum order', String(p.moq)], ['SKU', p.sku ?? '']] as [string, string][]).filter(r => r[1]);
-  const flat = p.description.replace(/\s+/g, ' ').trim(); const cut = flat.slice(0, 190); const end = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '));
+  const dt = (p.details ?? {}) as Record<string, string>; const pd = parseDescription(p.description);
+  const sizeTxt = dt.dimensions?.replace(' (L × B × H)', '') || pd.facts.dimensions || pd.facts.size || '';
+  const detailRows = ([['Materials', p.materials || pd.facts.materials || ''], ['Size (L × B × H)', sizeTxt], ['Weight', p.weightGrams ? `${p.weightGrams} g` : pd.facts.weight || ''], ['Packed size', dt.packDimensions ?? ''], ['Packed weight', dt.packWeightG ? `${dt.packWeightG} g` : ''], ['Colour', pd.facts.colour || ''], ['Care', dt.care || pd.facts.care || ''], ['Packaging', dt.packaging || pd.facts.packaging || ''], ['Sold in packs of', p.caseSize > 1 ? String(p.caseSize) : ''], ['Minimum order', String(p.moq)], ['SKU', p.sku ?? '']] as [string, string][]).filter(r => r[1]);
+  const flat = pd.intro || p.description.replace(/\s+/g, ' ').trim(); const cut = flat.slice(0, 190); const end = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '));
   const teaser = flat.length <= 190 ? flat : (end > 80 ? cut.slice(0, end + 1) : cut.replace(/\s+\S*$/, '') + '…');
   const kinds = [...new Set(p.variants.map(v => v.kind))];
   return (
@@ -66,7 +68,8 @@ export default async function ProductPage({ params, searchParams }: { params: { 
             </form>)}
           {user && <form action={toggleWishlist} className="mt-3"><input type="hidden" name="productId" value={p.id} /><input type="hidden" name="slug" value={p.slug} /><button className="btn-ghost btn-sm"><Heart size={15} fill={wished ? '#B5543A' : 'none'} className="text-clay" /> {wished ? 'Saved' : 'Save for later'}</button></form>}
           <div className="mt-6 divide-y divide-sand rounded-2xl border border-sand bg-paper/60">
-            <Acc title="Description"><p className="whitespace-pre-line leading-relaxed">{p.description}</p></Acc>
+            <Acc title="Description"><p className="leading-relaxed">{pd.intro || p.description}</p></Acc>
+            {pd.bullets.length > 0 && <Acc title="Highlights"><ul className="grid gap-1.5">{pd.bullets.map(b => <li key={b} className="flex gap-2"><span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-clay" />{b}</li>)}</ul></Acc>}
             <Acc title="Product details">{detailRows.length ? <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">{detailRows.map(([k, v]) => <div key={k}><dt className="text-xs font-semibold uppercase tracking-wider text-muted">{k}</dt><dd>{v}</dd></div>)}</dl> : <p className="text-muted">Details coming soon.</p>}</Acc>
             {dt.process && <Acc title="How it is made"><p className="whitespace-pre-line leading-relaxed">{dt.process}</p></Acc>}
             {p.customizable && <Acc title="Customisation"><p className="leading-relaxed">{dt.customNotes || 'Custom colours, sizes, logos or packaging on request. We confirm feasibility, minimums and timing before you pay.'}</p></Acc>}
@@ -84,5 +87,5 @@ export default async function ProductPage({ params, searchParams }: { params: { 
 }
 
 function Acc({ title, children }: { title: string; children: React.ReactNode }) {
-  return (<details className="group"><summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3.5 font-semibold [&::-webkit-details-marker]:hidden">{title}<ChevronDown size={18} className="text-muted transition group-open:rotate-180" /></summary><div className="px-4 pb-4 text-sm text-ink/80">{children}</div></details>);
+  return (<details className="group"><summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-[15px] font-medium [&::-webkit-details-marker]:hidden">{title}<ChevronDown size={18} className="text-muted transition group-open:rotate-180" /></summary><div className="px-4 pb-4 text-sm text-ink/80">{children}</div></details>);
 }
