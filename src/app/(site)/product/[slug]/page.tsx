@@ -1,11 +1,11 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Heart, Lock, Star, Truck, Palette, Package } from 'lucide-react';
+import { Heart, Lock, Star, Truck, Palette, Package, ChevronDown } from 'lucide-react';
 import { db } from '@/lib/db';
 import { viewer } from '@/lib/viewer';
 import { getSettings } from '@/lib/settings';
 import { track } from '@/lib/track';
-import { ProductImage } from '@/components/Art';
+import { ProductGallery } from '@/components/ProductGallery';
 import { ProductCard, productInclude } from '@/components/ProductCard';
 import { addToCart, toggleWishlist, addReview } from '@/app/actions/commerce';
 import { sortTiers, agentPrice } from '@/lib/pricing';
@@ -28,6 +28,10 @@ export default async function ProductPage({ params, searchParams }: { params: { 
     user ? db.orderItem.count({ where: { productId: p.id, order: { buyerId: user.id, status: 'DELIVERED' } } }) : 0]);
   const tiers = sortTiers(p.tiers); const disc = p.agentDiscount ?? s.agentDiscount; const show = (n: number) => kind === 'AGENT' ? agentPrice(n, disc) : n;
   const avg = p.reviews.length ? p.reviews.reduce((a, r) => a + r.rating, 0) / p.reviews.length : 0;
+  const dt = (p.details ?? {}) as Record<string, string>;
+  const detailRows = ([['Materials', p.materials ?? ''], ['Size (L × B × H)', dt.dimensions?.replace(' (L × B × H)', '') ?? ''], ['Weight', p.weightGrams ? `${p.weightGrams} g` : ''], ['Packed size', dt.packDimensions ?? ''], ['Packed weight', dt.packWeightG ? `${dt.packWeightG} g` : ''], ['Care', dt.care ?? ''], ['Packaging', dt.packaging ?? ''], ['Sold in packs of', p.caseSize > 1 ? String(p.caseSize) : ''], ['Minimum order', String(p.moq)], ['SKU', p.sku ?? '']] as [string, string][]).filter(r => r[1]);
+  const flat = p.description.replace(/\s+/g, ' ').trim(); const cut = flat.slice(0, 190); const end = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '));
+  const teaser = flat.length <= 190 ? flat : (end > 80 ? cut.slice(0, end + 1) : cut.replace(/\s+\S*$/, '') + '…');
   const kinds = [...new Set(p.variants.map(v => v.kind))];
   return (
     <div className="container-x py-8">
@@ -35,8 +39,7 @@ export default async function ProductPage({ params, searchParams }: { params: { 
       {searchParams.error && <Notice kind="error">{searchParams.error}</Notice>}
       <div className="grid gap-10 lg:grid-cols-[1.1fr_1fr]">
         <div>
-          <div className="stitch card overflow-hidden"><div className="aspect-square"><ProductImage src={p.images[0]} seed={p.slug} hue={p.artForm?.hue ?? p.state?.hue} alt={p.name} className="h-full w-full" /></div></div>
-          {p.images.length > 1 && <div className="mt-3 grid grid-cols-5 gap-2">{p.images.slice(1, 6).map(i => <div key={i} className="aspect-square overflow-hidden rounded-xl border border-sand"><ProductImage src={i} seed={i} className="h-full w-full" /></div>)}</div>}
+          <ProductGallery images={p.images} name={p.name} seed={p.slug} hue={p.artForm?.hue ?? p.state?.hue} />
         </div>
         <div>
           <p className="text-xs font-bold uppercase tracking-wider text-clay">{p.state && <Link href={`/state/${p.state.slug}`} className="hover:underline">{p.state.name}</Link>}{p.artForm && <> · <Link href={`/art-form/${p.artForm.slug}`} className="hover:underline">{p.artForm.name}</Link></>}</p>
@@ -46,7 +49,7 @@ export default async function ProductPage({ params, searchParams }: { params: { 
             {p.seller ? <Link href={`/brand/${p.seller.slug}`} className="link">by {p.seller.brandName}</Link> : <span className="badge bg-ink text-paper">Curated by Solomon Bharat</span>}
             {avg > 0 && <span className="flex items-center gap-1 text-turmeric"><Star size={14} fill="currentColor" /> {avg.toFixed(1)} <span className="text-muted">({p.reviews.length})</span></span>}
           </div>
-          <p className="mt-5 leading-relaxed text-ink/80">{p.description}</p>
+          <p className="mt-5 leading-relaxed text-ink/80">{teaser}</p>
           {/* Pricing */}
           <div className="card mt-6 p-5">
             {kind === 'ANON' ? (<div className="flex flex-col items-start gap-3"><p className="flex items-center gap-2 font-semibold text-indigo"><Lock size={16} /> Wholesale prices unlock after sign-up</p><p className="text-sm text-muted">Free account · See MOQs, quantity breaks and suggested retail price.</p><div className="flex gap-2"><Link href={`/register?next=/product/${p.slug}`} className="btn-primary">Create free account</Link><Link href={`/login?next=/product/${p.slug}`} className="btn-outline">Sign in</Link></div></div>) : (<>
@@ -62,9 +65,13 @@ export default async function ProductPage({ params, searchParams }: { params: { 
               <div className="flex flex-wrap gap-2"><button name="mode" value="bulk" className="btn-primary flex-1">Add to cart</button>{p.sampleAvailable && <button name="mode" value="sample" className="btn-outline">Order sample · {usd(p.samplePrice ?? tiers[0].unitPrice)}</button>}</div>
             </form>)}
           {user && <form action={toggleWishlist} className="mt-3"><input type="hidden" name="productId" value={p.id} /><input type="hidden" name="slug" value={p.slug} /><button className="btn-ghost btn-sm"><Heart size={15} fill={wished ? '#B5543A' : 'none'} className="text-clay" /> {wished ? 'Saved' : 'Save for later'}</button></form>}
-          <ul className="mt-6 grid gap-2.5 text-sm text-ink/80 sm:grid-cols-2"><li className="flex gap-2"><Truck size={17} className="mt-0.5 text-clay" /> Shipped DDP — duties &amp; taxes paid</li><li className="flex gap-2"><Package size={17} className="mt-0.5 text-clay" /> Inspected at our hub before dispatch</li>{p.customizable && <li className="flex gap-2"><Palette size={17} className="mt-0.5 text-clay" /> Customisation available</li>}<li className="flex gap-2"><Star size={17} className="mt-0.5 text-clay" /> {p.materials || 'Handmade by artisans'}</li></ul>
-          {(() => { const dt = (p.details ?? {}) as Record<string, string>; const rows: [string, string][] = ([['Dimensions', dt.dimensions], ['Weight', p.weightGrams ? `${p.weightGrams} g` : ''], ['Care', dt.care], ['Packaging', dt.packaging], ['Sold in packs of', p.caseSize > 1 ? String(p.caseSize) : ''], ['Availability', p.madeToOrder ? 'Made to order' : 'Ready to ship'], ['SKU', p.sku ?? '']] as [string, string][]).filter(r => r[1]); return rows.length ? <dl className="mt-6 grid gap-x-6 gap-y-2 rounded-xl border border-sand p-4 text-sm sm:grid-cols-2">{rows.map(([k, v]) => <div key={k} className="flex justify-between gap-3 sm:block"><dt className="text-xs font-semibold uppercase tracking-wider text-muted">{k}</dt><dd>{v}</dd></div>)}</dl> : null; })()}
-          {(p.details as any)?.process && <div className="mt-4"><h2 className="text-lg">How it is made</h2><p className="mt-1 whitespace-pre-line text-sm text-ink/80">{(p.details as any).process}</p></div>}
+          <div className="mt-6 divide-y divide-sand rounded-2xl border border-sand bg-paper/60">
+            <Acc title="Description"><p className="whitespace-pre-line leading-relaxed">{p.description}</p></Acc>
+            <Acc title="Product details">{detailRows.length ? <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">{detailRows.map(([k, v]) => <div key={k}><dt className="text-xs font-semibold uppercase tracking-wider text-muted">{k}</dt><dd>{v}</dd></div>)}</dl> : <p className="text-muted">Details coming soon.</p>}</Acc>
+            {dt.process && <Acc title="How it is made"><p className="whitespace-pre-line leading-relaxed">{dt.process}</p></Acc>}
+            {p.customizable && <Acc title="Customisation"><p className="leading-relaxed">{dt.customNotes || 'Custom colours, sizes, logos or packaging on request. We confirm feasibility, minimums and timing before you pay.'}</p></Acc>}
+            <Acc title="Shipping &amp; delivery"><ul className="grid gap-2"><li className="flex gap-2"><Truck size={17} className="mt-0.5 shrink-0 text-clay" /> Shipped DDP: duties &amp; taxes are paid, so no surprise charges at your door.</li><li className="flex gap-2"><Package size={17} className="mt-0.5 shrink-0 text-clay" /> Inspected at our hub before dispatch.</li><li className="flex gap-2"><Palette size={17} className="mt-0.5 shrink-0 text-clay" /> {p.madeToOrder ? 'Made to order' : 'Ready to ship'}: {p.leadTimeDays} days to prepare, plus shipping.</li></ul></Acc>
+          </div>
           <p className="mt-6 text-sm text-muted">Can’t find the exact style or quantity? <Link href={`/rfq/new?product=${encodeURIComponent(p.name)}`} className="link">Request a custom quote →</Link></p>
         </div>
       </div>
@@ -74,4 +81,8 @@ export default async function ProductPage({ params, searchParams }: { params: { 
       </section>
       {related.length > 0 && <section className="mt-16"><h2 className="mb-5 text-2xl">You may also like</h2><div className="grid grid-cols-2 gap-4 lg:grid-cols-4">{related.map(r => <ProductCard key={r.id} p={r} viewer={kind} agentDiscount={s.agentDiscount} />)}</div></section>}
     </div>);
+}
+
+function Acc({ title, children }: { title: string; children: React.ReactNode }) {
+  return (<details className="group"><summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3.5 font-semibold [&::-webkit-details-marker]:hidden">{title}<ChevronDown size={18} className="text-muted transition group-open:rotate-180" /></summary><div className="px-4 pb-4 text-sm text-ink/80">{children}</div></details>);
 }

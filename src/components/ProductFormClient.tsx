@@ -42,7 +42,9 @@ export function ProductFormClient({ action, product, error, admin, sellerId, cat
   const groups0 = Object.entries(p.variants.reduce((m, v) => ({ ...m, [v.kind]: [...(m[v.kind] ?? []), v.label] }), {} as Record<string, string[]>)).map(([name, values]) => ({ name, values }));
   const [groups, setGroups] = useState<{ name: string; values: string[] }[]>(groups0);
   const [custom, setCustom] = useState(p.customizable); const [customNotes, setCustomNotes] = useState(d.customNotes ?? '');
-  const [materials, setMaterials] = useState(p.materials ?? ''); const [dimensions, setDimensions] = useState(d.dimensions ?? ''); const [weight, setWeight] = useState(p.weightGrams ? String(p.weightGrams) : '');
+  const [materials, setMaterials] = useState(p.materials ?? ''); const [len, setLen] = useState(d.lengthCm ?? ''); const [wid, setWid] = useState(d.widthCm ?? ''); const [hei, setHei] = useState(d.heightCm ?? ''); const [weight, setWeight] = useState(p.weightGrams ? String(p.weightGrams) : '');
+  const [pl, setPl] = useState(d.packLengthCm ?? ''); const [pw, setPw] = useState(d.packWidthCm ?? ''); const [ph, setPh] = useState(d.packHeightCm ?? ''); const [pwt, setPwt] = useState(d.packWeightG ?? '');
+  const sizeOk = num(len) > 0 && num(wid) > 0 && num(hei) > 0 && num(weight) > 0;
   const [care, setCare] = useState(d.care ?? ''); const [process, setProcess] = useState(d.process ?? ''); const [packaging, setPackaging] = useState(d.packaging ?? '');
   const [mto, setMto] = useState(p.madeToOrder); const [lead, setLead] = useState(String(p.leadTimeDays)); const [hs, setHs] = useState(d.hsCode ?? ''); const [sku, setSku] = useState(p.sku ?? '');
 
@@ -53,11 +55,12 @@ export function ProductFormClient({ action, product, error, admin, sellerId, cat
   const problems: string[] = [];
   if (name.trim().length < 5) problems.push('a product name'); if (desc.trim().length < 60) problems.push('a description (60+ characters)'); if (!categoryId) problems.push('a category');
   if (images.length < 3) problems.push(`${3 - images.length} more photo${3 - images.length === 1 ? '' : 's'}`);
+  if (!sizeOk) problems.push('size (L × B × H) and weight');
   if (!(base > 0)) problems.push('your wholesale price'); else if (!tiersOk) problems.push('valid price tiers'); else if (retail > 0 && base > retail * 0.8) problems.push('a wholesale price of at most 80% of retail');
   const stateName = states.find(s => s.id === stateId)?.name ?? '', artName = arts.find(a => a.id === artFormId)?.name ?? '', catName = cats.find(c => c.id === categoryId)?.name ?? '';
   const checks: [string, boolean, string][] = [
     ['basics', name.trim().length >= 5 && desc.trim().length >= 60 && !!categoryId, 'Basics'], ['photos', images.length >= 3, 'Photos'], ['pricing', base > 0 && tiersOk && !(retail > 0 && base > retail * 0.8), 'Pricing'],
-    ['options', groups.length > 0 || custom, 'Options (optional)'], ['details', !!materials.trim() && (!!dimensions.trim() || !!weight), 'Product details'], ['shipping', !!lead, 'Timing & shipping'],
+    ['options', groups.length > 0 || custom, 'Options (optional)'], ['details', !!materials.trim() && sizeOk, 'Product details'], ['shipping', !!lead, 'Timing & shipping'],
   ];
   const score = Math.round((checks.filter(c => c[1]).length / checks.length) * 100);
 
@@ -142,8 +145,16 @@ export function ProductFormClient({ action, product, error, admin, sellerId, cat
         <Sec id="details" n={5} title="Product details" sub="The facts a buyer checks before ordering." ok={checks[4][1]}>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Materials" className="sm:col-span-2"><input name="materials" value={materials} onChange={e => setMaterials(e.target.value)} className="input" placeholder="100% cotton, natural indigo dye" /></Field>
-            <Field label="Dimensions" hint="Length × width × height, in cm."><input name="dimensions" value={dimensions} onChange={e => setDimensions(e.target.value)} className="input" placeholder="40 × 40 × 10 cm" /></Field>
-            <Field label="Weight per unit (grams)"><input name="weightGrams" type="number" min={0} value={weight} onChange={e => setWeight(e.target.value)} className="input" /></Field>
+            <Field label="Product size: length × breadth × height (cm)" className="sm:col-span-2" hint="Measure one finished piece, without packing. Required, because buyers and our shipping team need it."><div className="grid grid-cols-3 gap-2">
+              <input name="lengthCm" type="number" step="0.1" min={0} value={len} onChange={e => setLen(e.target.value)} className="input" placeholder="Length" aria-label="Length in cm" />
+              <input name="widthCm" type="number" step="0.1" min={0} value={wid} onChange={e => setWid(e.target.value)} className="input" placeholder="Breadth" aria-label="Breadth in cm" />
+              <input name="heightCm" type="number" step="0.1" min={0} value={hei} onChange={e => setHei(e.target.value)} className="input" placeholder="Height" aria-label="Height in cm" /></div></Field>
+            <Field label="Weight of one unit (grams)" hint="Required. 1 kg = 1000 g."><input name="weightGrams" type="number" min={0} value={weight} onChange={e => setWeight(e.target.value)} className="input" /></Field>
+            <Field label="Packed weight per unit (grams)" hint="Optional: weight including its packaging."><input name="packWeightG" type="number" min={0} value={pwt} onChange={e => setPwt(e.target.value)} className="input" /></Field>
+            <Field label="Packed size per unit: L × B × H (cm)" className="sm:col-span-2" hint="Optional: size of the packed piece or carton, used to work out shipping cost."><div className="grid grid-cols-3 gap-2">
+              <input name="packLengthCm" type="number" step="0.1" min={0} value={pl} onChange={e => setPl(e.target.value)} className="input" placeholder="Length" aria-label="Packed length in cm" />
+              <input name="packWidthCm" type="number" step="0.1" min={0} value={pw} onChange={e => setPw(e.target.value)} className="input" placeholder="Breadth" aria-label="Packed breadth in cm" />
+              <input name="packHeightCm" type="number" step="0.1" min={0} value={ph} onChange={e => setPh(e.target.value)} className="input" placeholder="Height" aria-label="Packed height in cm" /></div></Field>
             <Field label="Care instructions"><input name="care" value={care} onChange={e => setCare(e.target.value)} className="input" placeholder="Hand wash cold, dry in shade" /></Field>
             <Field label="Packaging"><input name="packaging" value={packaging} onChange={e => setPackaging(e.target.value)} className="input" placeholder="Individually poly-bagged, 12 per carton" /></Field>
             <Field label="How it is made" className="sm:col-span-2" hint="A few lines about the technique and the people. Buyers love this."><textarea name="process" value={process} onChange={e => setProcess(e.target.value)} className="input" /></Field>
